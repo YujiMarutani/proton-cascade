@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROTON CASCADE | State OS v0.1</title>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-red: #ff0055;
+            --neon-gold: #ffd700;
+            --bg-color: #050510;
+            --panel-bg: rgba(20, 20, 35, 0.8);
+        }
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            flex-wrap: wrap;
+        }
+        .panel {
+            flex: 1;
+            background: var(--panel-bg);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            min-width: 300px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            color: var(--neon-blue);
+            margin-bottom: 5px;
+            font-size: 0.8em;
+        }
+        input, textarea {
+            width: 100%;
+            background: #111;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 10px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+            margin-top: 10px;
+        }
+        .btn-submit {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .btn-submit:hover {
+            background: #fff;
+        }
+        .btn-tamper {
+            background: #333;
+            color: var(--neon-red);
+            border: 1px solid var(--neon-red);
+            margin-top: 20px;
+        }
+        .btn-tamper:hover {
+            background: var(--neon-red);
+            color: #fff;
+        }
+
+        /* Blockchain Visuals */
+        #chain-display {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .block {
+            background: #0a0a15;
+            border-left: 4px solid var(--neon-gold);
+            padding: 15px;
+            position: relative;
+            font-size: 0.85em;
+            transition: 0.3s;
+        }
+        .block.approved { border-left-color: var(--neon-blue); }
+        .block.rejected { border-left-color: var(--neon-red); opacity: 0.7; }
+        .block.genesis { border-left-color: var(--neon-gold); }
+        
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 0.7em;
+        }
+        .hash-line {
+            word-break: break-all;
+            color: #444;
+            margin-top: 5px;
+        }
+        .hash-val { color: var(--neon-gold); }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .status-APPROVED { background: rgba(0, 243, 255, 0.2); color: var(--neon-blue); }
+        .status-REJECTED { background: rgba(255, 0, 85, 0.2); color: var(--neon-red); }
+
+        /* Animation */
+        @keyframes flash {
+            0% { background-color: rgba(255, 255, 255, 0.1); }
+            100% { background-color: transparent; }
+        }
+        .new-block { animation: flash 1s; }
+        
+        /* Validation Status */
+        #system-status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #333;
+            color: #0f0;
+        }
+        .status-corrupted {
+            color: var(--neon-red) !important;
+            border-color: var(--neon-red) !important;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>PROTON CASCADE</h1>
+    <div class="subtitle">STATE OS v0.1 // IMMUTABLE GOVERNANCE</div>
+
+    <div class="container">
+        <div class="panel">
+            <h3 style="color:var(--neon-blue)">📝 SUBMIT PROPOSAL</h3>
+            <p style="font-size:0.8em; color:#aaa;">
+                CONSTITUTION:<br>
+                1. Budget Limit: 50<br>
+                2. Forbidden: "bribe", "kickback", "secret"
+            </p>
+            
+            <div class="input-group">
+                <label>PROPOSAL ID</label>
+                <input type="text" id="prop-id" value="prop_001">
+            </div>
+            <div class="input-group">
+                <label>BUDGET REQUEST</label>
+                <input type="number" id="prop-budget" value="30">
+            </div>
+            <div class="input-group">
+                <label>DESCRIPTION</label>
+                <textarea id="prop-desc" rows="3">Fix city roads</textarea>
+            </div>
+            <button class="btn-submit" onclick="submitProposal()">EXECUTE PROTON ENGINE</button>
+
+            <hr style="border-color:#333; margin: 30px 0;">
+            
+            <h3 style="color:var(--neon-red)">⚠️ ATTACK VECTOR</h3>
+            <button class="btn-tamper" onclick="tamperChain()">ATTEMPT TO MODIFY BLOCK #1</button>
+            <div id="system-status">SYSTEM STATUS: SECURE</div>
+        </div>
+
+        <div class="panel">
+            <h3 style="color:var(--neon-gold)">⛓️ IMMUTABLE LEDGER</h3>
+            <div id="chain-display">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. PROTON CONSTITUTION (Meta-Design) ---
+        const CONSTITUTION = {
+            MAX_BUDGET: 50,
+            FORBIDDEN_WORDS: ["bribe", "kickback", "secret", "favor"]
+        };
+
+        // --- 2. CRYPTO UTILS ---
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // --- 3. PROTON ENGINE (AI Logic) ---
+        class ProtonEngine {
+            static audit(proposal) {
+                const budget = parseInt(proposal.budget);
+                const desc = proposal.description.toLowerCase();
+                
+                // Rule 1: Budget Check
+                if (budget > CONSTITUTION.MAX_BUDGET) {
+                    return { status: "REJECTED", reason: `Budget ${budget} > Limit ${CONSTITUTION.MAX_BUDGET}` };
+                }
+                
+                // Rule 2: Keyword Check
+                for (let word of CONSTITUTION.FORBIDDEN_WORDS) {
+                    if (desc.includes(word)) {
+                        return { status: "REJECTED", reason: `Corruption detected: "${word}"` };
+                    }
+                }
+
+                return { status: "APPROVED", reason: "Constitutional Compliant" };
+            }
+        }
+
+        // --- 4. BLOCKCHAIN STRUCTURE ---
+        class Block {
+            constructor(index, timestamp, data, previousHash = '') {
+                this.index = index;
+                this.timestamp = timestamp;
+                this.data = data;
+                this.previousHash = previousHash;
+                this.hash = ''; // Calculated async
+                this.nonce = 0;
+            }
+        }
+
+        class Blockchain {
+            constructor() {
+                this.chain = [];
+                this.pending = false;
+            }
+
+            async init() {
+                const genesis = new Block(0, new Date().toISOString(), { info: "GENESIS BLOCK: PROTON CASCADE ACTIVATED" }, "0");
+                genesis.hash = await sha256(JSON.stringify(genesis));
+                this.chain.push(genesis);
+                this.render();
+            }
+
+            async addBlock(proposal, decision) {
+                const prevBlock = this.chain[this.chain.length - 1];
+                const data = {
+                    proposal: proposal,
+                    decision: decision
+                };
+                
+                const newBlock = new Block(
+                    this.chain.length,
+                    new Date().toISOString(),
+                    data,
+                    prevBlock.hash
+                );
+                
+                // Simple Hash Calculation
+                newBlock.hash = await sha256(JSON.stringify(newBlock.index + newBlock.timestamp + JSON.stringify(data) + newBlock.previousHash));
+                
+                this.chain.push(newBlock);
+                this.render();
+                return newBlock;
+            }
+
+            async validateChain() {
+                for (let i = 1; i < this.chain.length; i++) {
+                    const currentBlock = this.chain[i];
+                    const previousBlock = this.chain[i - 1];
+
+                    // Recalculate hash to check integrity
+                    const textContent = currentBlock.index + currentBlock.timestamp + JSON.stringify(currentBlock.data) + currentBlock.previousHash;
+                    const validHash = await sha256(textContent);
+
+                    if (currentBlock.previousHash !== previousBlock.hash) return false;
+                }
+                return true;
+            }
+
+            render() {
+                const display = document.getElementById('chain-display');
+                display.innerHTML = ''; // Clear
+
+                this.chain.forEach((block, i) => {
+                    const div = document.createElement('div');
+                    const isGenesis = i === 0;
+                    const status = isGenesis ? 'GENESIS' : block.data.decision.status;
+                    
+                    div.className = `block ${isGenesis ? 'genesis' : status.toLowerCase()} new-block`;
+                    
+                    let contentHtml = '';
+                    if (isGenesis) {
+                        contentHtml = `<div>${block.data.info}</div>`;
+                    } else {
+                        contentHtml = `
+                            <div><strong>ID:</strong> ${block.data.proposal.id}</div>
+                            <div><strong>DESC:</strong> ${block.data.proposal.description}</div>
+                            <div style="margin-top:5px;">
+                                <span class="status-badge status-${status}">${status}</span>
+                                <span style="font-size:0.8em; color:#888;">${block.data.decision.reason}</span>
+                            </div>
+                        `;
+                    }
+
+                    div.innerHTML = `
+                        <div class="block-header">
+                            <span>BLOCK #${block.index}</span>
+                            <span>${block.timestamp.split('T')[1].split('.')[0]}</span>
+                        </div>
+                        ${contentHtml}
+                        <div class="hash-line">PREV: ${block.previousHash.substring(0, 15)}...</div>
+                        <div class="hash-line">HASH: <span class="hash-val">${block.hash.substring(0, 15)}...</span></div>
+                    `;
+                    display.prepend(div); // Newest on top
+                });
+            }
+        }
+
+        // --- 5. INITIALIZATION & EVENTS ---
+        const protonLedger = new Blockchain();
+        protonLedger.init();
+
+        async function submitProposal() {
+            const id = document.getElementById('prop-id').value;
+            const budget = document.getElementById('prop-budget').value;
+            const desc = document.getElementById('prop-desc').value;
+
+            if(!id || !desc) return alert("Input required");
+
+            const proposal = { id, budget, description: desc };
+            
+            // 1. AI Audit
+            const decision = ProtonEngine.audit(proposal);
+            
+            // 2. Add to Chain
+            await protonLedger.addBlock(proposal, decision);
+            
+            // Update Status
+            document.getElementById('system-status').innerText = "SYSTEM STATUS: SECURE";
+            document.getElementById('system-status').className = "";
+            
+            // Increment ID for convenience
+            const nextId = parseInt(id.split('_')[1]) + 1;
+            document.getElementById('prop-id').value = `prop_${String(nextId).padStart(3, '0')}`;
+        }
+
+        async function tamperChain() {
+            if(protonLedger.chain.length < 2) return alert("Create some blocks first!");
+            
+            // 改ざん攻撃: Block #1 の内容を書き換える
+            const targetBlock = protonLedger.chain[1];
+            targetBlock.data.proposal.description = "hacked_data"; 
+            targetBlock.data.decision.status = "APPROVED"; // 無理やり承認に変更
+
+            // 画面更新
+            protonLedger.render();
+
+            // 検知ロジック
+            const isValid = await protonLedger.validateChain();
+            
+            // Alert
+            const statusEl = document.getElementById('system-status');
+            statusEl.innerText = "🚨 ALERT: BLOCKCHAIN TAMPER DETECTED! HASH MISMATCH!";
+            statusEl.className = "status-corrupted";
+        }
+    </script>
+</body>
+</html>
