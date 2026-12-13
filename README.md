@@ -1,38 +1,24 @@
-# ⚛️ PROTON CASCADE | State OS v0.1
+# ⚛️ PROTON CASCADE | State OS v0.2
 
-> **"Ignite the Chain Reaction of Trust."**
-> (信頼の連鎖反応を点火せよ)
+> **"Emergence is the Architecture of Reality."**
 
-**Live Demo:** [https://protoncascade.xyz](https://protoncascade.xyz)
+**Live:** [https://protoncascade.xyz](https://protoncascade.xyz)
 
-## 🌍 Overview
-**Proton Cascade** is a Proof-of-Concept for a corruption-resistant State Operating System.
-By combining **AI Logic (Proton Engine)** and **Immutable Ledger (Blockchain)**, we physically eliminate the possibility of organizational corruption.
+## Overview
+Proton Cascade is the **Origin Layer** — an independent exploration of how order, structure, and governance emerge, from quantum seeds to civilization. OAOL Research is the Research Lab layer. State OS is the experimental interface: a minimal model of proposal authorization under explicit constitutional constraints.
 
-## 🛡️ Core Architecture: The Double-Block System
+Created by Yuji Marutani — OAOL Research. Contact: y.marutani@protoncascade.xyz
 
-1.  **Block A: The Proton Engine (AI)**
-    * Executes the "Constitution" strictly.
-    * No bias, no fear, no "reading the room".
-    * Instantly audits every proposal against the rules.
+## State OS Demonstration (v0.2)
+- **Constitution:** Budget Limit 50; Forbidden terms: "bribe", "kickback", "secret", "favor" (single canonical source for display and execution).
+- **How to test:** submit within budget (APPROVED), exceed budget (REJECTED), include a forbidden term (REJECTED), try invalid budget values (REJECTED), try the Tamper button to see hash-mismatch detection.
+- **Ledger:** in-memory proof of concept in the browser only. It is **not** persistent, not decentralized, and does not prove production-grade security. Reloading the page resets it.
+- Conceptually related to OAOL-GOV-SPEC-002 (Canonicalization Gate); no direct technical integration is claimed.
 
-2.  **Block B: The Cascade Ledger (Blockchain)**
-    * Records every decision (Approval/Rejection) permanently.
-    * Prevents history revisionism and retroactive tampering.
-    * Cryptographically linked blocks ensure transparency.
+## Tech Stack
+- Vanilla JavaScript (ES6+), single-file HTML/CSS
+- SHA-256 (Web Crypto API)
+- XSS-safe DOM rendering (no innerHTML for user input)
 
-## 🚀 How to Run (Local)
-
-1.  Clone this repository.
-2.  Open `index.html` in your modern browser.
-3.  Submit a proposal (e.g., Budget > 50) and watch the AI reject it.
-4.  Try the **"Tamper Block #1"** button to simulate a history attack.
-
-## 🛠 Tech Stack
-* **Core:** Vanilla JavaScript (ES6+)
-* **Crypto:** SHA-256 (Web Crypto API)
-* **UI:** Cyberpunk CSS (Single File Component)
-* **Deploy:** Vercel / GitHub Pages
-
----
-*Architected by Yuji Marutani & Gemini Agent*
+## Change Log
+See [CHANGELOG.md](CHANGELOG.md).
