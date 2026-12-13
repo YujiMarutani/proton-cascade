@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PROTON CASCADE | State OS v0.1</title>
+    <title>PROTON CASCADE | State OS v0.2</title>
+    <meta name="description" content="Proton Cascade — the Origin Layer. Emergence is the Architecture of Reality. From the quantum seed to civilization.">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"WebSite","@id":"https://protoncascade.xyz/#website","url":"https://protoncascade.xyz/","name":"Proton Cascade","description":"The Origin Layer. Emergence is the Architecture of Reality.","author":{"@id":"https://protoncascade.xyz/#person"}},
+      {"@type":"Person","@id":"https://protoncascade.xyz/#person","name":"Yuji Marutani","url":"https://yujimarutani.github.io/","affiliation":{"@id":"https://protoncascade.xyz/#org"}},
+      {"@type":"Organization","@id":"https://protoncascade.xyz/#org","name":"OAOL Research","description":"O'Valley AI Orchestra LAB — Research Lab layer."}
+    ]}
+    </script>
     <style>
         :root {
             --neon-blue: #00f3ff;
@@ -171,15 +179,20 @@
 <body>
 
     <h1>PROTON CASCADE</h1>
-    <div class="subtitle">STATE OS v0.1 // IMMUTABLE GOVERNANCE</div>
+    <div class="subtitle">Emergence is the Architecture of Reality.</div>
+    <div style="max-width:1200px; width:100%; margin-bottom:30px; color:#ccc; font-size:0.9em; line-height:1.7;">
+      <p><strong>THE ORIGIN LAYER</strong> — From quantum seeds to civilization.</p>
+      <p>Proton Cascade explores how order, structure, and governance emerge through cascading interactions. An independent experiment in sovereign digital order. It is the Origin Layer; OAOL Research is the Research Lab layer; State OS below is the experimental interface.</p>
+      <p>Created by Yuji Marutani — OAOL Research. Contact: <a href="mailto:y.marutani@protoncascade.xyz" style="color:var(--neon-blue)">y.marutani@protoncascade.xyz</a></p>
+      <p><strong>STATE OS v0.2 — Demonstration.</strong> Purpose: a minimal model of proposal authorization under explicit constitutional constraints. How to test: (1) submit within the budget limit, (2) exceed the budget limit, (3) include a forbidden term. ACCEPT / REJECT shows the audit decision; the ledger is an in-memory proof of concept in your browser only — it is not persistent, not decentralized, and does not prove production-grade security. Conceptually related to OAOL-GOV-SPEC-002 (Canonicalization Gate); no direct technical integration is claimed.</p>
+    </div>
 
     <div class="container">
         <div class="panel">
             <h3 style="color:var(--neon-blue)">📝 SUBMIT PROPOSAL</h3>
             <p style="font-size:0.8em; color:#aaa;">
                 CONSTITUTION:<br>
-                1. Budget Limit: 50<br>
-                2. Forbidden: "bribe", "kickback", "secret"
+                <span id="constitution-display"></span>
             </p>
             
             <div class="input-group">
@@ -204,7 +217,7 @@
         </div>
 
         <div class="panel">
-            <h3 style="color:var(--neon-gold)">⛓️ IMMUTABLE LEDGER</h3>
+            <h3 style="color:var(--neon-gold)">⛓️ LEDGER (in-memory PoC)</h3>
             <div id="chain-display">
                 </div>
         </div>
@@ -228,7 +241,10 @@
         // --- 3. PROTON ENGINE (AI Logic) ---
         class ProtonEngine {
             static audit(proposal) {
-                const budget = parseInt(proposal.budget);
+                const budget = (proposal.budget === '' || proposal.budget === null || proposal.budget === undefined) ? NaN : Number(proposal.budget);
+                if (!Number.isFinite(budget) || !Number.isInteger(budget) || budget < 0) {
+                    return { status: "REJECTED", reason: "Invalid budget: must be a non-negative integer" };
+                }
                 const desc = proposal.description.toLowerCase();
                 
                 // Rule 1: Budget Check
@@ -303,6 +319,7 @@
                     const textContent = currentBlock.index + currentBlock.timestamp + JSON.stringify(currentBlock.data) + currentBlock.previousHash;
                     const validHash = await sha256(textContent);
 
+                    if (validHash !== currentBlock.hash) return false;
                     if (currentBlock.previousHash !== previousBlock.hash) return false;
                 }
                 return true;
@@ -310,44 +327,54 @@
 
             render() {
                 const display = document.getElementById('chain-display');
-                display.innerHTML = ''; // Clear
-
-                this.chain.forEach((block, i) => {
-                    const div = document.createElement('div');
+                display.textContent = '';
+                [...this.chain].reverse().forEach((block) => {
+                    const i = block.index;
                     const isGenesis = i === 0;
                     const status = isGenesis ? 'GENESIS' : block.data.decision.status;
-                    
+                    const div = document.createElement('div');
                     div.className = `block ${isGenesis ? 'genesis' : status.toLowerCase()} new-block`;
-                    
-                    let contentHtml = '';
+                    const header = document.createElement('div');
+                    header.className = 'block-header';
+                    const h1 = document.createElement('span'); h1.textContent = `BLOCK #${block.index}`;
+                    const h2 = document.createElement('span'); h2.textContent = block.timestamp.split('T')[1].split('.')[0];
+                    header.append(h1, h2); div.appendChild(header);
+                    const body = document.createElement('div');
                     if (isGenesis) {
-                        contentHtml = `<div>${block.data.info}</div>`;
+                        body.textContent = block.data.info;
                     } else {
-                        contentHtml = `
-                            <div><strong>ID:</strong> ${block.data.proposal.id}</div>
-                            <div><strong>DESC:</strong> ${block.data.proposal.description}</div>
-                            <div style="margin-top:5px;">
-                                <span class="status-badge status-${status}">${status}</span>
-                                <span style="font-size:0.8em; color:#888;">${block.data.decision.reason}</span>
-                            </div>
-                        `;
+                        const idLine = document.createElement('div');
+                        const idB = document.createElement('strong'); idB.textContent = 'ID: ';
+                        idLine.append(idB, document.createTextNode(block.data.proposal.id));
+                        const descLine = document.createElement('div');
+                        const descB = document.createElement('strong'); descB.textContent = 'DESC: ';
+                        descLine.append(descB, document.createTextNode(block.data.proposal.description));
+                        const badgeLine = document.createElement('div'); badgeLine.style.marginTop = '5px';
+                        const badge = document.createElement('span');
+                        badge.className = `status-badge status-${status}`; badge.textContent = status;
+                        const reason = document.createElement('span');
+                        reason.style.cssText = 'font-size:0.8em; color:#888; margin-left:8px;';
+                        reason.textContent = block.data.decision.reason;
+                        badgeLine.append(badge, reason);
+                        body.append(idLine, descLine, badgeLine);
                     }
-
-                    div.innerHTML = `
-                        <div class="block-header">
-                            <span>BLOCK #${block.index}</span>
-                            <span>${block.timestamp.split('T')[1].split('.')[0]}</span>
-                        </div>
-                        ${contentHtml}
-                        <div class="hash-line">PREV: ${block.previousHash.substring(0, 15)}...</div>
-                        <div class="hash-line">HASH: <span class="hash-val">${block.hash.substring(0, 15)}...</span></div>
-                    `;
-                    display.prepend(div); // Newest on top
+                    div.appendChild(body);
+                    const prev = document.createElement('div'); prev.className = 'hash-line';
+                    prev.textContent = `PREV: ${block.previousHash.substring(0, 15)}...`;
+                    const hash = document.createElement('div'); hash.className = 'hash-line';
+                    hash.append(document.createTextNode('HASH: '));
+                    const hv = document.createElement('span'); hv.className = 'hash-val';
+                    hv.textContent = `${block.hash.substring(0, 15)}...`;
+                    hash.appendChild(hv);
+                    div.append(prev, hash);
+                    display.appendChild(div);
                 });
             }
         }
 
         // --- 5. INITIALIZATION & EVENTS ---
+        document.getElementById('constitution-display').textContent =
+            `1. Budget Limit: ${CONSTITUTION.MAX_BUDGET} / 2. Forbidden: ${CONSTITUTION.FORBIDDEN_WORDS.map(w=>'"'+w+'"').join(', ')}`;
         const protonLedger = new Blockchain();
         protonLedger.init();
 
@@ -391,9 +418,18 @@
             
             // Alert
             const statusEl = document.getElementById('system-status');
-            statusEl.innerText = "🚨 ALERT: BLOCKCHAIN TAMPER DETECTED! HASH MISMATCH!";
-            statusEl.className = "status-corrupted";
+            if (!isValid) {
+                statusEl.innerText = "🚨 ALERT: TAMPER DETECTED! HASH MISMATCH!";
+                statusEl.className = "status-corrupted";
+            } else {
+                statusEl.innerText = "SYSTEM STATUS: SECURE (chain valid)";
+                statusEl.className = "";
+            }
         }
     </script>
+    <footer style="margin-top:40px; color:#666; font-size:0.8em; text-align:center;">
+      Proton Cascade — From the Quantum Seed to Civilization. State OS v0.2 (2026-12-14).
+      <a href="CHANGELOG.md" style="color:var(--neon-blue)">Change Log</a>
+    </footer>
 </body>
 </html>
